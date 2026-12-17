@@ -8,7 +8,7 @@ const roadmap = [
   { step: "Ingest API for JUnit XML and Playwright JSON", done: true },
   { step: "Flaky score algorithm, test-first", done: true },
   { step: "Dashboard: trends, top flaky tests, test history", done: true },
-  { step: "Demo data and live deploy", done: false },
+  { step: "Demo data and live deploy", done: true },
   { step: "GitHub Action to upload results", done: false },
   { step: "Expo mobile companion app", done: false },
 ];

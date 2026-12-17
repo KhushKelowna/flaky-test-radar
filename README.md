@@ -8,7 +8,7 @@ each test for flakiness, and shows the worst offenders first on a web dashboard 
 It is part of a public **AI-first QA lab**: this app is the system under test, and companion
 projects design its test cases, automate them and triage its failures with Claude Code.
 
-> Status: milestone 4 of 7 (dashboard).
+> Status: milestone 5 of 7 (demo data and deploy).
 
 ![Dashboard with pass-rate trend and top flaky tests](docs/screenshots/dashboard.png) See the [roadmap](#roadmap).
 
@@ -28,6 +28,16 @@ npm run db:migrate                                  # create tables
 npm run project:create -- "My app" my-app           # prints an API token once
 npm run test:integration                            # API tests against TEST_DATABASE_URL
 ```
+
+## Deploying
+
+The live demo runs on Vercel with a Neon Postgres database.
+
+1. Create a Postgres database (Neon free tier works) and copy its connection string.
+2. Import this repo in Vercel and set the `DATABASE_URL` environment variable. The `vercel-build`
+   script runs `prisma migrate deploy` before `next build`, so the schema stays in sync.
+3. Add the same value as a `DATABASE_URL` repository secret in GitHub, then run the
+   **Refresh demo data** workflow. It re-seeds the synthetic `demo-shop` project daily.
 
 ## Uploading results from CI
 
