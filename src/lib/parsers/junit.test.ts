@@ -18,8 +18,14 @@ describe("parseJUnit", () => {
     expect(results.find((r) => r.name === "shows empty state")?.suite).toBe("search.nested");
   });
 
+  const byName = (name: string) => results.find((r) => r.name === name);
+
   it("REQ-INGEST-011: maps failure and error to failed, skipped to skipped, otherwise passed", () => {
-    expect(results.map((r) => r.status)).toEqual(["passed", "failed", "skipped", "passed", "failed"]);
+    expect(byName("applies discount code")?.status).toBe("passed");
+    expect(byName("rejects expired code")?.status).toBe("failed");
+    expect(byName("shows card form")?.status).toBe("skipped");
+    expect(byName("shows empty state")?.status).toBe("passed");
+    expect(byName("times out on slow backend")?.status).toBe("failed");
   });
 
   it("converts time in seconds to whole milliseconds", () => {
@@ -28,8 +34,8 @@ describe("parseJUnit", () => {
   });
 
   it("REQ-INGEST-013: keeps the failure message attribute, or the element text when there is none", () => {
-    expect(results[1].failureMessage).toBe("Expected 'Code expired' but got 'Invalid code'");
-    expect(results[4].failureMessage).toBe("Connection reset");
+    expect(byName("rejects expired code")?.failureMessage).toBe("Expected 'Code expired' but got 'Invalid code'");
+    expect(byName("times out on slow backend")?.failureMessage).toBe("Connection reset");
     expect(results[0].failureMessage).toBeNull();
   });
 
