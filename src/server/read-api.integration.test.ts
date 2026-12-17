@@ -55,7 +55,7 @@ describe("read API", () => {
     const body = await (await projectTestsResponse(db, "acme", {}, NOW)).json();
     expect(body.project).toEqual({ slug: "acme", name: "Acme" });
     expect(body.tests.map((t: { name: string }) => t.name)).toEqual(["flip", "steady"]);
-    expect(body.tests[0]).toMatchObject({ suite: "checkout", label: "flaky" });
+    expect(body.tests[0]).toMatchObject({ suite: "checkout", label: "Flaky" });
     expect(body.tests[0].lastFailureAt).toMatch(/^2026-12-\d\dT/);
     expect(typeof body.tests[0].testId).toBe("string");
   });
