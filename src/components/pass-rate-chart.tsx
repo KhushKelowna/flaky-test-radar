@@ -1,4 +1,4 @@
-import type { DayPassRate } from "@/lib/pass-rate";
+import { sparseDataNote, type DayPassRate } from "@/lib/pass-rate";
 
 const WIDTH = 720;
 const HEIGHT = 200;
@@ -25,6 +25,8 @@ export function PassRateChart({ days }: { days: DayPassRate[] }) {
   if (current.length) segments.push(current.join(" "));
 
   const withData = days.filter((d) => d.passRate !== null);
+  const note = sparseDataNote(days);
+  const lone = withData.length === 1 ? days.findIndex((d) => d.passRate !== null) : -1;
   const latest = withData.at(-1);
   const summary = latest
     ? `Pass rate over the last ${days.length} days. Most recent day with results, ${latest.date}: ${Math.round(latest.passRate! * 100)}%.`
@@ -57,13 +59,33 @@ export function PassRateChart({ days }: { days: DayPassRate[] }) {
         ))}
         {days.map((day, i) =>
           day.passRate === null ? null : (
-            <circle key={day.date} cx={x(i)} cy={y(day.passRate)} r={2.5} fill="#2563eb">
+            <circle key={day.date} cx={x(i)} cy={y(day.passRate)} r={i === lone ? 5 : 2.5} fill="#2563eb">
               <title>{`${day.date}: ${Math.round(day.passRate * 100)}% of ${day.total} results passed`}</title>
             </circle>
           ),
         )}
+        {lone >= 0 && (
+          <text
+            data-testid="pass-rate-single-label"
+            x={x(lone) - 10}
+            y={y(days[lone].passRate!) + (days[lone].passRate! > 0.5 ? 20 : -10)}
+            textAnchor="end"
+            fontSize={12}
+            fontWeight={600}
+            fill="#2563eb"
+          >
+            {`${days[lone].date}: ${Math.round(days[lone].passRate! * 100)}%`}
+          </text>
+        )}
       </svg>
-      <figcaption className="text-sm text-zinc-500">{summary} Days without results are left blank.</figcaption>
+      <figcaption className="text-sm text-zinc-500">
+        {summary} Days without results are left blank.
+        {note && (
+          <span data-testid="pass-rate-note" className="mt-1 block text-zinc-700 dark:text-zinc-300">
+            {note}
+          </span>
+        )}
+      </figcaption>
     </figure>
   );
 }

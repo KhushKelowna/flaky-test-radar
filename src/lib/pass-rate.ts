@@ -28,3 +28,11 @@ export function dailyPassRate(
     total,
   }));
 }
+
+/** A note for charts with too little data to draw a line (REQ-DASH-008), or null. */
+export function sparseDataNote(days: DayPassRate[]): string | null {
+  const withData = days.filter((day) => day.passRate !== null).length;
+  if (withData === 0) return "No results yet in this period.";
+  if (withData === 1) return "Only one day has results so far. The trend line appears once a second day has results.";
+  return null;
+}
