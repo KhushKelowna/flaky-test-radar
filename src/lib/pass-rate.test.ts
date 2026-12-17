@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dailyPassRate } from "./pass-rate";
+import { dailyPassRate, sparseDataNote } from "./pass-rate";
 
 const NOW = new Date("2026-12-17T12:00:00Z");
 
@@ -34,5 +34,23 @@ describe("dailyPassRate", () => {
   it("drops results outside the 30-day window", () => {
     const days = dailyPassRate([{ startedAt: new Date("2026-10-01T00:00:00Z"), status: "failed" }], NOW);
     expect(days.every((d) => d.total === 0)).toBe(true);
+  });
+});
+
+describe("sparseDataNote", () => {
+  const day = (date: string, passRate: number | null) => ({ date, passRate, total: passRate === null ? 0 : 10 });
+
+  it("REQ-DASH-008: explains a chart with no days of results", () => {
+    expect(sparseDataNote([day("2026-12-16", null), day("2026-12-17", null)])).toMatch(/No results yet/);
+  });
+
+  it("REQ-DASH-008: explains that the line needs a second day", () => {
+    expect(sparseDataNote([day("2026-12-16", null), day("2026-12-17", 1)])).toBe(
+      "Only one day has results so far. The trend line appears once a second day has results.",
+    );
+  });
+
+  it("REQ-DASH-008: adds no note once two days have results", () => {
+    expect(sparseDataNote([day("2026-12-16", 0.9), day("2026-12-17", 1)])).toBeNull();
   });
 });
