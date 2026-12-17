@@ -70,3 +70,26 @@ jobs:
       - run: npm ci
       - name: Integration tests (migrations + API against Postgres)
         run: npm run test:integration
+
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Unit and component tests
+        run: npm test -- --ci
+      - name: Bundle (web export, catches Metro and import errors)
+        run: npm run export:web
+        env:
+          EXPO_NO_TELEMETRY: "1"

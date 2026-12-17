@@ -10,7 +10,7 @@ projects design its test cases, automate them and triage its failures with Claud
 
 **Live demo:** [flaky-test-radar.vercel.app/dashboard](https://flaky-test-radar.vercel.app/dashboard) (synthetic data, refreshed daily)
 
-> Status: milestone 6 of 7 (GitHub Action upload). The radar now tracks its own CI test runs.
+> Status: all 7 milestones done: web dashboard, CI upload action (the radar tracks its own CI), and an Expo mobile app.
 
 ![Dashboard with pass-rate trend and top flaky tests](docs/screenshots/dashboard.png) See the [roadmap](#roadmap).
 
@@ -84,6 +84,29 @@ curl -X POST "https://<host>/api/runs?commit=$GITHUB_SHA&branch=$GITHUB_REF_NAME
 Use `Content-Type: application/json` for Playwright's JSON reporter. Uploading the same `runUrl`
 again replaces the earlier results. Full contract: [specs/01-ingest.md](specs/01-ingest.md).
 
+## Mobile app
+
+[`mobile/`](mobile) is an Expo (SDK 58, Expo Router) app for iOS, Android and web. It lists the
+flakiest tests per project, shows a test's score, result strip and latest failure, supports pull
+to refresh, and shows the last loaded data with its time when offline. Interactive elements carry
+the same IDs as the web's `data-testid`, ready for Appium.
+
+<p>
+  <img src="docs/screenshots/mobile-list.png" width="260" alt="Mobile app: flakiest tests for the demo shop">
+  <img src="docs/screenshots/mobile-detail.png" width="260" alt="Mobile app: one test's score, result strip and latest failure">
+</p>
+
+```bash
+cd mobile && npm install
+npx expo start            # scan the QR code with Expo Go, or press w for web
+npm test                  # Jest + React Native Testing Library
+```
+
+It reads the live demo by default. Point it at another radar with
+`EXPO_PUBLIC_RADAR_URL=https://your-radar npx expo start`. The read API it uses:
+`GET /api/projects`, `GET /api/projects/<slug>/tests`, `GET /api/tests/<id>`
+([specs/04-mobile.md](specs/04-mobile.md)).
+
 ## Pages
 
 - **`/dashboard`**: pass rate per day for 30 days and the 10 flakiest tests. Project and branch
@@ -121,7 +144,7 @@ more are labelled **Flaky**, 1 to 9% **Watch**, and 0% **Stable**. Implementatio
 | 4 | Dashboard: trends, top flaky tests, test history | REQ-DASH |
 | 5 | Synthetic demo data and live deploy | REQ-GEN-001/002 |
 | 6 | GitHub Action to upload results, dogfooded in this repo's CI | REQ-INGEST-007, 015 |
-| 7 | Expo mobile companion app | REQ-MOB |
+| 7 | Expo mobile companion app and read-only JSON API | REQ-MOB-001 to 008 |
 
 ## How this was built with Claude Code
 
@@ -157,6 +180,8 @@ A running log, filled in from PR reviews as the project grows.
 | 2 | The first JUnit parser tests assumed results come back in document order. The XML parser groups a suite's testcases before its nested suites, so two tests failed. | The tests written first. Tests now look results up by name, since order is not part of the spec. |
 | 2 | `prisma init` silently added third-party agent skill files (`.agents/`, `.claude/skills/`, `.windsurf/`) and a vulnerable transitive dependency. | Reviewing `git status` and `npm audit` before committing. Removed the files and pinned a patched `effect` with an npm override. |
 | 6 | The first local end-to-end run of the action failed with an empty token and `fetch failed`. The local Postgres cluster was down, and the error was hidden because the token was captured through a pipe. | Running the action against a local server before committing. Started Postgres and re-ran: upload, re-upload (replace), 401 warning and `fail-on-error` all behave as specified. |
+| 7 | `create-expo-app` added a `.claude/settings.json` that switched on a Claude plugin, plus a LICENSE naming Expo as copyright holder. | Reviewing the scaffold before the first commit. Both removed; the repo's MIT licence applies. |
+| 7 | The first component tests called `render()` synchronously. React Native Testing Library 14 made `render` and `fireEvent` async, so every query failed with "render has not been called". | The tests, run before the components were finished. Tests now `await` both. |
 
 ## License
 
