@@ -12,12 +12,18 @@ export type TestScore = FlakyScore & {
 
 /**
  * Scores every test in a project that ran in the scoring window, flakiest first.
- * Tests without a score ("Not enough data") come last. See specs/02-flaky-score.md.
+ * Tests without a score ("Not enough data") come last. `branch` narrows to one branch (REQ-DASH-005).
+ * See specs/02-flaky-score.md.
  */
-export async function getProjectScores(db: Db, projectId: string, now: Date): Promise<TestScore[]> {
+export async function getProjectScores(
+  db: Db,
+  projectId: string,
+  now: Date,
+  options: { branch?: string } = {},
+): Promise<TestScore[]> {
   const windowStart = new Date(now.getTime() - WINDOW_DAYS * 24 * 60 * 60 * 1000);
   const rows = await db.result.findMany({
-    where: { run: { projectId, startedAt: { gte: windowStart, lte: now } } },
+    where: { run: { projectId, branch: options.branch, startedAt: { gte: windowStart, lte: now } } },
     select: {
       status: true,
       testId: true,
