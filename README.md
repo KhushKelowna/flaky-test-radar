@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Flaky Test Radar
 
-## Getting Started
+[![CI](https://github.com/KhushKelowna/flaky-test-radar/actions/workflows/ci.yml/badge.svg)](https://github.com/KhushKelowna/flaky-test-radar/actions/workflows/ci.yml)
 
-First, run the development server:
+Find the tests that lie to you. Flaky Test Radar collects test results from every CI run, scores
+each test for flakiness, and shows the worst offenders first on a web dashboard and a mobile app.
+
+It is part of a public **AI-first QA lab**: this app is the system under test, and companion
+projects design its test cases, automate them and triage its failures with Claude Code.
+
+> Status: milestone 1 of 7 (scaffold, specs, CI). See the [roadmap](#roadmap).
+
+## Quick start
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm test           # unit tests (Vitest)
+npm run lint && npm run typecheck && npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Requires Node 22+.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How flakiness is scored
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+A test is flaky when it both passes and fails on the same commit. The score is the share of
+commits where that happens over the last 30 days, with the last 7 days weighted double. Scores of
+10% or more are labelled **Flaky**, 1 to 9% **Watch**, and 0% **Stable**. Full rules:
+[specs/02-flaky-score.md](specs/02-flaky-score.md).
 
-## Learn More
+## Roadmap
 
-To learn more about Next.js, take a look at the following resources:
+| # | Milestone | Requirements |
+| --- | --- | --- |
+| 1 | Scaffold, CLAUDE.md, specs and CI | REQ-GEN-003, REQ-SCORE-002/007/008 |
+| 2 | Ingest API for JUnit XML and Playwright JSON | REQ-INGEST-001 to 006 |
+| 3 | Flaky score algorithm, test-first | REQ-SCORE-001 to 006 |
+| 4 | Dashboard: trends, top flaky tests, test history | REQ-DASH |
+| 5 | Synthetic demo data and live deploy | REQ-GEN-001/002 |
+| 6 | GitHub Action to upload results | REQ-INGEST-007 |
+| 7 | Expo mobile companion app | REQ-MOB |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## How this was built with Claude Code
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**My role:** product idea, requirements, the flaky-score rules, review of every PR, and the
+final say on what merges. **Claude's role:** drafting code, tests, specs and docs from those
+requirements, working through [Claude Code](https://code.claude.com).
 
-## Deploy on Vercel
+### Setup
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- [`CLAUDE.md`](CLAUDE.md) holds the project rules Claude follows. The three that matter most:
+  - **Specs are the source of truth.** Claude reads [`specs/`](specs) before building and updates
+    the spec first when something is unclear, so behaviour is never invented silently.
+  - **Requirement IDs in test names** (`REQ-SCORE-008: labels 10% and above as Flaky`), which
+    gives traceability from requirement to test.
+  - **A stable `data-testid` on every interactive element**, so the separate automation suite
+    does not break on styling changes.
+- Commits Claude wrote carry a `Co-Authored-By: Claude` trailer.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Workflow
+
+1. Write or update the spec for the milestone.
+2. Plan the change in Claude Code's plan mode and review the plan.
+3. Tests first for logic: `src/lib/score-label.test.ts` was committed before its implementation.
+4. One PR per milestone with small Conventional Commits. CI must be green before merge.
+
+### Where Claude got it wrong
+
+A running log, filled in from PR reviews as the project grows.
+
+| Milestone | What Claude got wrong | How it was caught |
+| --- | --- | --- |
+| | | |
+
+## License
+
+[MIT](LICENSE)
