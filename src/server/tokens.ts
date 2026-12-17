@@ -15,6 +15,8 @@ export const MIN_CHOSEN_TOKEN_LENGTH = 32;
 export function checkChosenToken(token: string | undefined): string | null {
   if (!token) return "The token is not set.";
   if (/\s/.test(token)) return "The token must not contain whitespace.";
+  if (!/^[\x21-\x7e]+$/.test(token))
+    return "The token must use printable ASCII only (letters, digits and symbols like -_!#), since HTTP headers can change other characters.";
   if (token.length < MIN_CHOSEN_TOKEN_LENGTH)
     return `The token must be at least ${MIN_CHOSEN_TOKEN_LENGTH} characters.`;
   return null;
