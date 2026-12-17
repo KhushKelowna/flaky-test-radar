@@ -1,69 +1,104 @@
-import Image from "next/image";
+import { formatScore, scoreLabel, type ScoreLabel } from "@/lib/score-label";
+import { sampleTests } from "@/lib/sample-data";
+
+const labelStyles: Record<ScoreLabel, string> = {
+  Flaky: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200",
+  Watch: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
+  Stable: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200",
+};
+
+const roadmap = [
+  { step: "Scaffold, CLAUDE.md, specs and CI", done: true },
+  { step: "Ingest API for JUnit XML and Playwright JSON", done: false },
+  { step: "Flaky score algorithm, test-first", done: false },
+  { step: "Dashboard: trends, top flaky tests, test history", done: false },
+  { step: "Demo data and live deploy", done: false },
+  { step: "GitHub Action to upload results", done: false },
+  { step: "Expo mobile companion app", done: false },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-12 px-6 py-16">
+      <header className="flex flex-col gap-4">
+        <p className="text-sm font-medium uppercase tracking-widest text-zinc-500">Flaky Test Radar</p>
+        <h1 data-testid="hero-title" className="text-4xl font-semibold tracking-tight sm:text-5xl">
+          Find the tests that lie to you.
+        </h1>
+        <p className="max-w-2xl text-lg text-zinc-600 dark:text-zinc-400">
+          Collect results from every CI run, score each test for flakiness, and fix the worst
+          offenders first. Built in the open with Claude Code.
+        </p>
+      </header>
+
+      <section aria-labelledby="preview-heading" className="flex flex-col gap-4">
+        <div className="flex items-baseline justify-between">
+          <h2 id="preview-heading" className="text-xl font-semibold">Top flaky tests</h2>
+          <span className="text-sm text-zinc-500">Preview with synthetic data</span>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+          <table data-testid="flaky-table" className="w-full text-left text-sm">
+            <thead className="bg-zinc-50 text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
+              <tr>
+                <th scope="col" className="px-4 py-3 font-medium">Test</th>
+                <th scope="col" className="px-4 py-3 font-medium">Score</th>
+                <th scope="col" className="px-4 py-3 font-medium">Status</th>
+                <th scope="col" className="px-4 py-3 font-medium">Last failure</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sampleTests.map((test) => {
+                const label = scoreLabel(test.score);
+                return (
+                  <tr key={test.id} data-testid={`flaky-row-${test.id}`} className="border-t border-zinc-200 dark:border-zinc-800">
+                    <td className="px-4 py-3">
+                      <div className="font-medium">{test.name}</div>
+                      <div className="font-mono text-xs text-zinc-500">{test.suite}</div>
+                    </td>
+                    <td className="px-4 py-3 tabular-nums">{formatScore(test.score)}</td>
+                    <td className="px-4 py-3">
+                      {label ? (
+                        <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${labelStyles[label]}`}>{label}</span>
+                      ) : (
+                        <span className="text-zinc-500">—</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-zinc-600 dark:text-zinc-400">{test.lastFailure ?? "None"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section aria-labelledby="roadmap-heading" className="flex flex-col gap-4">
+        <h2 id="roadmap-heading" className="text-xl font-semibold">Roadmap</h2>
+        <ol data-testid="roadmap-list" className="flex flex-col gap-2">
+          {roadmap.map((item, index) => (
+            <li key={item.step} className="flex items-center gap-3">
+              <span
+                aria-hidden="true"
+                className={`flex h-6 w-6 items-center justify-center rounded-full text-xs ${
+                  item.done ? "bg-emerald-600 text-white" : "border border-zinc-300 text-zinc-500 dark:border-zinc-700"
+                }`}
+              >
+                {item.done ? "✓" : index + 1}
+              </span>
+              <span className={item.done ? "" : "text-zinc-600 dark:text-zinc-400"}>
+                {item.step}
+                <span className="sr-only">{item.done ? " (done)" : " (planned)"}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <footer className="mt-auto border-t border-zinc-200 pt-6 text-sm text-zinc-500 dark:border-zinc-800">
+        <a className="underline underline-offset-4" href="https://github.com/KhushKelowna/flaky-test-radar">
+          Source on GitHub
+        </a>
+      </footer>
+    </main>
   );
 }
