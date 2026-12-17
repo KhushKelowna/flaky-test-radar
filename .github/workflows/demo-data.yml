@@ -2,6 +2,8 @@ name: Refresh demo data
 
 # Regenerates the synthetic "demo-shop" project every day, so the live dashboard always
 # shows the last 30 days. Needs the DATABASE_URL repository secret (the production database).
+# If the FLAKY_RADAR_TOKEN secret is set, it also registers this repo's own project
+# ("flaky-test-radar") with that token, so CI can upload its own test results.
 on:
   schedule:
     - cron: "17 6 * * *" # daily, 06:17 UTC
@@ -41,3 +43,9 @@ jobs:
         run: npm run db:seed-demo
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - name: Register this repo's own project
+        if: env.FLAKY_RADAR_TOKEN != ''
+        run: npm run project:register -- "Flaky Test Radar (this repo)" flaky-test-radar
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          FLAKY_RADAR_TOKEN: ${{ secrets.FLAKY_RADAR_TOKEN }}

@@ -16,6 +16,8 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      FLAKY_RADAR_TOKEN: ${{ secrets.FLAKY_RADAR_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,7 +30,15 @@ jobs:
       - name: Type check
         run: npm run typecheck
       - name: Unit tests
-        run: npm test
+        run: npm test -- --reporter=default --reporter=junit --outputFile.junit=reports/unit.xml
+      # Dogfooding: the radar tracks its own unit tests (REQ-INGEST-007).
+      # Skipped when the secret is missing, e.g. on pull requests from forks.
+      - name: Upload unit test results to Flaky Test Radar
+        if: always() && env.FLAKY_RADAR_TOKEN != ''
+        uses: ./
+        with:
+          token: ${{ env.FLAKY_RADAR_TOKEN }}
+          report: reports/unit.xml
       - name: Build
         run: npm run build
 
