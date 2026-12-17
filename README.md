@@ -8,6 +8,8 @@ each test for flakiness, and shows the worst offenders first on a web dashboard 
 It is part of a public **AI-first QA lab**: this app is the system under test, and companion
 projects design its test cases, automate them and triage its failures with Claude Code.
 
+**Live demo:** [flaky-test-radar.vercel.app/dashboard](https://flaky-test-radar.vercel.app/dashboard) (synthetic data, refreshed daily)
+
 > Status: milestone 5 of 7 (demo data and deploy).
 
 ![Dashboard with pass-rate trend and top flaky tests](docs/screenshots/dashboard.png) See the [roadmap](#roadmap).
