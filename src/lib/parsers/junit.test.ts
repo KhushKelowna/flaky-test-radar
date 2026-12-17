@@ -1,0 +1,59 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { parseJUnit } from "./junit";
+import { ReportParseError } from "./types";
+
+const fixture = readFileSync(join(__dirname, "fixtures/junit-basic.xml"), "utf8");
+
+describe("parseJUnit", () => {
+  const results = parseJUnit(fixture);
+
+  it("REQ-INGEST-002: reads every testcase, including nested suites", () => {
+    expect(results).toHaveLength(5);
+  });
+
+  it("REQ-INGEST-010: uses classname as suite, falling back to the parent testsuite name", () => {
+    expect(results[0]).toMatchObject({ suite: "checkout.discount", name: "applies discount code" });
+    expect(results.find((r) => r.name === "shows empty state")?.suite).toBe("search.nested");
+  });
+
+  it("REQ-INGEST-011: maps failure and error to failed, skipped to skipped, otherwise passed", () => {
+    expect(results.map((r) => r.status)).toEqual(["passed", "failed", "skipped", "passed", "failed"]);
+  });
+
+  it("converts time in seconds to whole milliseconds", () => {
+    expect(results[0].durationMs).toBe(1250);
+    expect(results.find((r) => r.name === "times out on slow backend")?.durationMs).toBeNull();
+  });
+
+  it("REQ-INGEST-013: keeps the failure message attribute, or the element text when there is none", () => {
+    expect(results[1].failureMessage).toBe("Expected 'Code expired' but got 'Invalid code'");
+    expect(results[4].failureMessage).toBe("Connection reset");
+    expect(results[0].failureMessage).toBeNull();
+  });
+
+  it("REQ-INGEST-013: trims long failure messages to 2,000 characters", () => {
+    const xml = `<testsuite name="s"><testcase name="t"><failure message="${"x".repeat(5000)}"/></testcase></testsuite>`;
+    expect(parseJUnit(xml)[0].failureMessage).toHaveLength(2000);
+  });
+
+  it("accepts a single testsuite as the root element", () => {
+    const xml = `<testsuite name="solo"><testcase name="only one"/></testsuite>`;
+    expect(parseJUnit(xml)).toEqual([
+      { suite: "solo", name: "only one", status: "passed", durationMs: null, failureMessage: null },
+    ]);
+  });
+
+  it("REQ-INGEST-004: rejects malformed XML", () => {
+    expect(() => parseJUnit("<testsuite><testcase></testsuite>")).toThrow(ReportParseError);
+  });
+
+  it("REQ-INGEST-004: rejects XML that is not a JUnit report", () => {
+    expect(() => parseJUnit("<html><body/></html>")).toThrow(/testsuites or testsuite/);
+  });
+
+  it("REQ-INGEST-014: rejects a report with no test cases", () => {
+    expect(() => parseJUnit(`<testsuites><testsuite name="empty"/></testsuites>`)).toThrow(/no test results/);
+  });
+});

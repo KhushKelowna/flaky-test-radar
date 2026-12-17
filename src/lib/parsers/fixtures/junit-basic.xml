@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="web" tests="5" failures="1" errors="1" skipped="1">
+  <testsuite name="checkout" tests="3">
+    <testcase classname="checkout.discount" name="applies discount code" time="1.25"/>
+    <testcase classname="checkout.discount" name="rejects expired code" time="0.5">
+      <failure message="Expected 'Code expired' but got 'Invalid code'" type="AssertionError">Stack trace line 1
+Stack trace line 2</failure>
+    </testcase>
+    <testcase classname="checkout.payment" name="shows card form" time="0.1">
+      <skipped/>
+    </testcase>
+  </testsuite>
+  <testsuite name="search">
+    <testsuite name="search.nested">
+      <testcase name="shows empty state" time="2"/>
+    </testsuite>
+    <testcase classname="search.api" name="times out on slow backend">
+      <error>Connection reset</error>
+    </testcase>
+  </testsuite>
+</testsuites>
