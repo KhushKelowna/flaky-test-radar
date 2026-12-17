@@ -9,7 +9,7 @@ const roadmap = [
   { step: "Flaky score algorithm, test-first", done: true },
   { step: "Dashboard: trends, top flaky tests, test history", done: true },
   { step: "Demo data and live deploy", done: true },
-  { step: "GitHub Action to upload results", done: false },
+  { step: "GitHub Action to upload results", done: true },
   { step: "Expo mobile companion app", done: false },
 ];
 

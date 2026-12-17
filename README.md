@@ -10,7 +10,7 @@ projects design its test cases, automate them and triage its failures with Claud
 
 **Live demo:** [flaky-test-radar.vercel.app/dashboard](https://flaky-test-radar.vercel.app/dashboard) (synthetic data, refreshed daily)
 
-> Status: milestone 5 of 7 (demo data and deploy).
+> Status: milestone 6 of 7 (GitHub Action upload). The radar now tracks its own CI test runs.
 
 ![Dashboard with pass-rate trend and top flaky tests](docs/screenshots/dashboard.png) See the [roadmap](#roadmap).
 
@@ -42,6 +42,37 @@ The live demo runs on Vercel with a Neon Postgres database.
    **Refresh demo data** workflow. It re-seeds the synthetic `demo-shop` project daily.
 
 ## Uploading results from CI
+
+### With the GitHub Action
+
+Add a step after your tests. It runs even when tests failed, and a failed upload only warns
+unless you set `fail-on-error: true`.
+
+```yaml
+- name: Run tests
+  run: npx playwright test --reporter=json > results.json
+- name: Upload to Flaky Test Radar
+  if: always()
+  uses: KhushKelowna/flaky-test-radar@main
+  with:
+    token: ${{ secrets.FLAKY_RADAR_TOKEN }}
+    report: results.json # JUnit .xml or Playwright .json
+    radar-url: https://<host> # defaults to the live demo
+```
+
+Commit, branch and run URL default to the PR head (or pushed commit), the source branch, and
+the workflow run plus attempt, so a re-run counts as a separate run. See [action.yml](action.yml).
+
+This repo dogfoods it: [CI](.github/workflows/ci.yml) uploads its own Vitest results to the
+`flaky-test-radar` project on the live dashboard.
+
+To register a project with a token you choose (for example a CI secret, so it is never printed):
+
+```bash
+FLAKY_RADAR_TOKEN=<32+ random characters> npm run project:register -- "My app" my-app
+```
+
+### With curl
 
 ```bash
 curl -X POST "https://<host>/api/runs?commit=$GITHUB_SHA&branch=$GITHUB_REF_NAME&runUrl=$RUN_URL" \
@@ -89,7 +120,7 @@ more are labelled **Flaky**, 1 to 9% **Watch**, and 0% **Stable**. Implementatio
 | 3 | Flaky score algorithm, test-first | REQ-SCORE-001 to 006 |
 | 4 | Dashboard: trends, top flaky tests, test history | REQ-DASH |
 | 5 | Synthetic demo data and live deploy | REQ-GEN-001/002 |
-| 6 | GitHub Action to upload results | REQ-INGEST-007 |
+| 6 | GitHub Action to upload results, dogfooded in this repo's CI | REQ-INGEST-007, 015 |
 | 7 | Expo mobile companion app | REQ-MOB |
 
 ## How this was built with Claude Code
@@ -125,6 +156,7 @@ A running log, filled in from PR reviews as the project grows.
 | 1 | The type check passed locally only because Next.js had already generated route types in `.next/`. On a clean CI runner it failed with `Cannot find name 'LayoutProps'`, and the PR was merged before CI finished. | CI on the PR and on `main`. Fixed by running `next typegen` before `tsc`. |
 | 2 | The first JUnit parser tests assumed results come back in document order. The XML parser groups a suite's testcases before its nested suites, so two tests failed. | The tests written first. Tests now look results up by name, since order is not part of the spec. |
 | 2 | `prisma init` silently added third-party agent skill files (`.agents/`, `.claude/skills/`, `.windsurf/`) and a vulnerable transitive dependency. | Reviewing `git status` and `npm audit` before committing. Removed the files and pinned a patched `effect` with an npm override. |
+| 6 | The first local end-to-end run of the action failed with an empty token and `fetch failed`. The local Postgres cluster was down, and the error was hidden because the token was captured through a pipe. | Running the action against a local server before committing. Started Postgres and re-ran: upload, re-upload (replace), 401 warning and `fail-on-error` all behave as specified. |
 
 ## License
 
