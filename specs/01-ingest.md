@@ -7,6 +7,7 @@
 - **REQ-INGEST-005:** Uploads over 10 MB return HTTP 413.
 - **REQ-INGEST-006:** Re-uploading the same CI run (same run URL within a project) replaces the earlier results instead of duplicating them.
 - **REQ-INGEST-007:** A reusable GitHub Action step uploads results after a test job, even when tests failed.
+- **REQ-INGEST-015:** A project can be registered with a token chosen outside the app (for example a CI secret), so the token never has to be printed. Such a token must be at least 32 characters, with no whitespace.
 - **REQ-INGEST-008:** A successful upload returns HTTP 201 with the run ID and counts of passed, failed and skipped results.
 
 ## Mapping results
