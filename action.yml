@@ -1,0 +1,48 @@
+name: Flaky Test Radar upload
+description: Upload JUnit XML or Playwright JSON test results to Flaky Test Radar.
+author: KhushKelowna
+branding:
+  icon: activity
+  color: red
+
+inputs:
+  token:
+    description: Project API token. Store it as a secret.
+    required: true
+  report:
+    description: Path to the report file (JUnit .xml or Playwright .json).
+    required: true
+  radar-url:
+    description: Base URL of your Flaky Test Radar.
+    default: https://flaky-test-radar.vercel.app
+  format:
+    description: auto, junit or playwright. auto uses the file extension.
+    default: auto
+  commit:
+    description: Commit SHA. Defaults to the PR head commit, or the pushed commit.
+    default: ${{ github.event.pull_request.head.sha || github.sha }}
+  branch:
+    description: Branch name. Defaults to the PR source branch, or the pushed branch.
+    default: ${{ github.head_ref || github.ref_name }}
+  run-url:
+    description: CI run URL. Defaults to this workflow run and attempt, so re-runs count separately.
+    default: ""
+  fail-on-error:
+    description: Fail the job if the upload fails. By default a failed upload only warns.
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Upload results to Flaky Test Radar
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/action/upload.mjs"
+      env:
+        INPUT_TOKEN: ${{ inputs.token }}
+        INPUT_REPORT: ${{ inputs.report }}
+        INPUT_RADAR_URL: ${{ inputs.radar-url }}
+        INPUT_FORMAT: ${{ inputs.format }}
+        INPUT_COMMIT: ${{ inputs.commit }}
+        INPUT_BRANCH: ${{ inputs.branch }}
+        INPUT_RUN_URL: ${{ inputs.run-url }}
+        INPUT_FAIL_ON_ERROR: ${{ inputs.fail-on-error }}
