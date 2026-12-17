@@ -34,56 +34,56 @@ const detail: TestDetail = {
 describe("FlakyList", () => {
   it("REQ-MOB-001, 004: lists tests with web-matching test IDs and opens one on tap", async () => {
     const onOpen = jest.fn();
-    render(<FlakyList tests={[score(), score({ testId: "t2", name: "steady", score: null, label: null })]} onOpen={onOpen} refreshing={false} onRefresh={jest.fn()} />);
+    await render(<FlakyList tests={[score(), score({ testId: "t2", name: "steady", score: null, label: null })]} onOpen={onOpen} refreshing={false} onRefresh={jest.fn()} />);
     expect(screen.getByTestId("flaky-table")).toBeTruthy();
     expect(screen.getByTestId("flaky-row-t1")).toBeTruthy();
     expect(screen.getByText("42%")).toBeTruthy();
     expect(screen.getAllByText("Not enough data").length).toBeGreaterThan(0);
-    fireEvent.press(screen.getByTestId("flaky-row-t1"));
+    await fireEvent.press(screen.getByTestId("flaky-row-t1"));
     expect(onOpen).toHaveBeenCalledWith("t1");
   });
 
-  it("REQ-MOB-001: shows an empty state", () => {
-    render(<FlakyList tests={[]} onOpen={jest.fn()} refreshing={false} onRefresh={jest.fn()} />);
+  it("REQ-MOB-001: shows an empty state", async () => {
+    await render(<FlakyList tests={[]} onOpen={jest.fn()} refreshing={false} onRefresh={jest.fn()} />);
     expect(screen.getByTestId("empty-flaky")).toBeTruthy();
   });
 });
 
 describe("ProjectPicker", () => {
-  it("REQ-MOB-001, 004: picks a project", () => {
+  it("REQ-MOB-001, 004: picks a project", async () => {
     const onSelect = jest.fn();
-    render(<ProjectPicker projects={[{ slug: "a", name: "A" }, { slug: "b", name: "B" }]} selected="a" onSelect={onSelect} />);
+    await render(<ProjectPicker projects={[{ slug: "a", name: "A" }, { slug: "b", name: "B" }]} selected="a" onSelect={onSelect} />);
     expect(screen.getByTestId("filter-project")).toBeTruthy();
     expect(screen.getByTestId("filter-project-a").props.accessibilityState).toMatchObject({ selected: true });
-    fireEvent.press(screen.getByTestId("filter-project-b"));
+    await fireEvent.press(screen.getByTestId("filter-project-b"));
     expect(onSelect).toHaveBeenCalledWith("b");
   });
 });
 
 describe("TestDetailView", () => {
-  it("REQ-MOB-002, 004: shows score, label, result strip and latest failure", () => {
+  it("REQ-MOB-002, 004: shows score, label, result strip and latest failure", async () => {
     const onOpenRun = jest.fn();
-    render(<TestDetailView test={detail} onOpenRun={onOpenRun} />);
+    await render(<TestDetailView test={detail} onOpenRun={onOpenRun} />);
     expect(screen.getByTestId("test-name").props.children).toBe("applies discount");
     expect(screen.getByTestId("test-score")).toHaveTextContent(/42%/);
     expect(screen.getByText("Flaky")).toBeTruthy();
     expect(screen.getByTestId("result-strip")).toBeTruthy();
     expect(screen.getAllByTestId(/^result-(passed|failed)$/).map((n) => n.props.testID)).toEqual(["result-passed", "result-failed"]);
     expect(screen.getByTestId("latest-failure")).toHaveTextContent(/Expected 90 but got 100/);
-    fireEvent.press(screen.getByTestId("latest-failure-run"));
+    await fireEvent.press(screen.getByTestId("latest-failure-run"));
     expect(onOpenRun).toHaveBeenCalledWith("https://ci/2");
   });
 
-  it("REQ-MOB-002: says when a test never failed", () => {
-    render(<TestDetailView test={{ ...detail, latestFailure: null }} onOpenRun={jest.fn()} />);
+  it("REQ-MOB-002: says when a test never failed", async () => {
+    await render(<TestDetailView test={{ ...detail, latestFailure: null }} onOpenRun={jest.fn()} />);
     expect(screen.getByTestId("latest-failure")).toHaveTextContent(/No failures/);
   });
 });
 
 describe("UpdatedBanner", () => {
-  it("REQ-MOB-003: shows the last updated time and an offline notice", () => {
+  it("REQ-MOB-003: shows the last updated time and an offline notice", async () => {
     const now = new Date("2026-12-17T12:00:00Z");
-    render(<UpdatedBanner updatedAt="2026-12-17T11:35:00Z" offline now={now} />);
+    await render(<UpdatedBanner updatedAt="2026-12-17T11:35:00Z" offline now={now} />);
     expect(screen.getByTestId("last-updated")).toHaveTextContent("Offline. Updated 25 min ago");
   });
 });
