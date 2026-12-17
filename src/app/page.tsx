@@ -10,7 +10,7 @@ const roadmap = [
   { step: "Dashboard: trends, top flaky tests, test history", done: true },
   { step: "Demo data and live deploy", done: true },
   { step: "GitHub Action to upload results", done: true },
-  { step: "Expo mobile companion app", done: false },
+  { step: "Expo mobile companion app", done: true },
 ];
 
 export default function Home() {
