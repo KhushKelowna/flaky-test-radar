@@ -11,9 +11,9 @@ The score answers: how likely is this test to give a different result with no co
 - **REQ-SCORE-007:** The score is shown as a percentage from 0 to 100, rounded to a whole number.
 - **REQ-SCORE-008:** A test with a score of 10 or more is labelled **Flaky**. 1 to 9 is **Watch**. 0 is **Stable**.
 
-## Clarifications (milestone 3, pending Harry's review)
+## Clarifications (confirmed 2026-12-17)
 
-These fill gaps in REQ-SCORE-004 to 006. They are proposals, not yet confirmed.
+These fill gaps in REQ-SCORE-004 to 006.
 
 - **REQ-SCORE-009:** Recency weighting (REQ-SCORE-006) is applied per commit, not per result. A commit weighs 2 if its most recent run started in the last 7 days, otherwise 1. Score = sum of weights of flipped commits / sum of weights of commits with 2 or more results.
 - **REQ-SCORE-010:** If a test has 5 or more counted results but no commit with 2 or more results, its score is `null` ("Not enough data"). Flakiness can only be observed when the same commit runs more than once, for example through retries or re-runs.
