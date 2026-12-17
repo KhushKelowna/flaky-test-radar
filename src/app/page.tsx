@@ -1,17 +1,13 @@
-import { formatScore, scoreLabel, type ScoreLabel } from "@/lib/score-label";
+import Link from "next/link";
+import { LabelBadge } from "@/components/label-badge";
+import { formatScore, scoreLabel } from "@/lib/score-label";
 import { sampleTests } from "@/lib/sample-data";
-
-const labelStyles: Record<ScoreLabel, string> = {
-  Flaky: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200",
-  Watch: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  Stable: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200",
-};
 
 const roadmap = [
   { step: "Scaffold, CLAUDE.md, specs and CI", done: true },
   { step: "Ingest API for JUnit XML and Playwright JSON", done: true },
   { step: "Flaky score algorithm, test-first", done: true },
-  { step: "Dashboard: trends, top flaky tests, test history", done: false },
+  { step: "Dashboard: trends, top flaky tests, test history", done: true },
   { step: "Demo data and live deploy", done: false },
   { step: "GitHub Action to upload results", done: false },
   { step: "Expo mobile companion app", done: false },
@@ -29,6 +25,13 @@ export default function Home() {
           Collect results from every CI run, score each test for flakiness, and fix the worst
           offenders first. Built in the open with Claude Code.
         </p>
+        <Link
+          href="/dashboard"
+          data-testid="open-dashboard"
+          className="w-fit rounded-md bg-zinc-900 px-4 py-2 font-medium text-white dark:bg-zinc-100 dark:text-zinc-900"
+        >
+          Open the dashboard
+        </Link>
       </header>
 
       <section aria-labelledby="preview-heading" className="flex flex-col gap-4">
@@ -57,11 +60,7 @@ export default function Home() {
                     </td>
                     <td className="px-4 py-3 tabular-nums">{formatScore(test.score)}</td>
                     <td className="px-4 py-3">
-                      {label ? (
-                        <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${labelStyles[label]}`}>{label}</span>
-                      ) : (
-                        <span className="text-zinc-500">—</span>
-                      )}
+                      <LabelBadge label={label} />
                     </td>
                     <td className="px-4 py-3 text-zinc-600 dark:text-zinc-400">{test.lastFailure ?? "None"}</td>
                   </tr>

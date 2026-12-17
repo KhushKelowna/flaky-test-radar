@@ -8,7 +8,9 @@ each test for flakiness, and shows the worst offenders first on a web dashboard 
 It is part of a public **AI-first QA lab**: this app is the system under test, and companion
 projects design its test cases, automate them and triage its failures with Claude Code.
 
-> Status: milestone 3 of 7 (flaky score). See the [roadmap](#roadmap).
+> Status: milestone 4 of 7 (dashboard).
+
+![Dashboard with pass-rate trend and top flaky tests](docs/screenshots/dashboard.png) See the [roadmap](#roadmap).
 
 ## Quick start
 
@@ -38,6 +40,17 @@ curl -X POST "https://<host>/api/runs?commit=$GITHUB_SHA&branch=$GITHUB_REF_NAME
 
 Use `Content-Type: application/json` for Playwright's JSON reporter. Uploading the same `runUrl`
 again replaces the earlier results. Full contract: [specs/01-ingest.md](specs/01-ingest.md).
+
+## Pages
+
+- **`/dashboard`**: pass rate per day for 30 days and the 10 flakiest tests. Project and branch
+  filters live in the URL, so a filtered view can be shared as a link.
+- **`/tests/<id>`**: the last 50 results (newest on the right, each linking to its CI run), the
+  score breakdown and the latest failure message.
+
+![Test detail with result history](docs/screenshots/test-detail.png)
+
+Screenshots use synthetic data.
 
 ## How flakiness is scored
 
