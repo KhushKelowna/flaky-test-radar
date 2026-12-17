@@ -15,7 +15,10 @@
     "db:migrate": "prisma migrate dev",
     "db:generate": "prisma generate",
     "project:create": "tsx scripts/create-project.ts",
-    "test:integration": "vitest run --config vitest.integration.config.mts"
+    "test:integration": "vitest run --config vitest.integration.config.mts",
+    "db:seed-demo": "tsx scripts/seed-demo.ts",
+    "db:deploy": "prisma migrate deploy",
+    "vercel-build": "prisma migrate deploy && next build"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
