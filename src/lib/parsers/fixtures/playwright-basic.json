@@ -1,0 +1,45 @@
+{
+  "config": {},
+  "suites": [
+    {
+      "title": "checkout.spec.ts",
+      "file": "tests/checkout.spec.ts",
+      "specs": [
+        {
+          "title": "applies discount code",
+          "tests": [
+            { "results": [ { "status": "passed", "duration": 1200 } ] }
+          ]
+        }
+      ],
+      "suites": [
+        {
+          "title": "payment",
+          "file": "tests/checkout.spec.ts",
+          "specs": [
+            {
+              "title": "submits card",
+              "tests": [
+                {
+                  "results": [
+                    { "status": "failed", "duration": 3000, "error": { "message": "Timeout waiting for #pay" } },
+                    { "status": "passed", "duration": 2500 }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "shows wallet option",
+              "tests": [ { "results": [ { "status": "skipped", "duration": 0 } ] } ]
+            },
+            {
+              "title": "handles decline",
+              "tests": [ { "results": [ { "status": "timedOut", "duration": 30000, "errors": [ { "message": "Test timeout of 30000ms exceeded." } ] } ] } ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

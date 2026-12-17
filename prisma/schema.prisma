@@ -1,0 +1,71 @@
+// Flaky Test Radar data model. See specs/01-ingest.md and specs/02-flaky-score.md.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Project {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  /// SHA-256 hex of the API token. The token itself is never stored (REQ-INGEST-001).
+  tokenHash String   @unique
+  createdAt DateTime @default(now())
+  tests     Test[]
+  runs      Run[]
+}
+
+/// A test is identified by suite + name within a project (REQ-INGEST-010).
+model Test {
+  id        String   @id @default(cuid())
+  projectId String
+  suite     String
+  name      String
+  createdAt DateTime @default(now())
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  results   Result[]
+
+  @@unique([projectId, suite, name])
+}
+
+/// One CI execution of a test suite (REQ-INGEST-003).
+model Run {
+  id        String   @id @default(cuid())
+  projectId String
+  commitSha String
+  branch    String
+  runUrl    String
+  startedAt DateTime
+  createdAt DateTime @default(now())
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  results   Result[]
+
+  /// Re-uploading the same run replaces it (REQ-INGEST-006).
+  @@unique([projectId, runUrl])
+  @@index([projectId, startedAt])
+}
+
+enum ResultStatus {
+  passed
+  failed
+  skipped
+}
+
+model Result {
+  id             String       @id @default(cuid())
+  runId          String
+  testId         String
+  status         ResultStatus
+  durationMs     Int?
+  failureMessage String?
+  run            Run          @relation(fields: [runId], references: [id], onDelete: Cascade)
+  test           Test         @relation(fields: [testId], references: [id], onDelete: Cascade)
+
+  @@index([testId])
+  @@index([runId])
+}
