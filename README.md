@@ -70,7 +70,7 @@ A running log, filled in from PR reviews as the project grows.
 
 | Milestone | What Claude got wrong | How it was caught |
 | --- | --- | --- |
-| | | |
+| 1 | The type check passed locally only because Next.js had already generated route types in `.next/`. On a clean CI runner it failed with `Cannot find name 'LayoutProps'`, and the PR was merged before CI finished. | CI on the PR and on `main`. Fixed by running `next typegen` before `tsc`. |
 
 ## License
 
