@@ -18,4 +18,10 @@ describe("tokens", () => {
     expect(checkChosenToken(`${"a".repeat(32)} b`)).toMatch(/whitespace/);
     expect(checkChosenToken("a".repeat(32))).toBeNull();
   });
+
+  it("REQ-INGEST-015: rejects non-ASCII characters, which HTTP headers can mangle", () => {
+    expect(checkChosenToken(`${"a".repeat(32)}£`)).toMatch(/ASCII/);
+    expect(checkChosenToken(`${"a".repeat(32)}é`)).toMatch(/ASCII/);
+    expect(checkChosenToken(`${"a".repeat(32)}!#%&*+-=?@^_~`)).toBeNull();
+  });
 });
