@@ -16,14 +16,19 @@ author's AI-first QA portfolio, so testability matters as much as features.
 ## Stack
 
 - Next.js (App Router) + TypeScript, strict mode. Tailwind for styling.
-- Vitest for unit tests (`src/**/*.test.ts`). Playwright end-to-end tests live in a separate repo.
+- Postgres via Prisma 7 (`prisma/schema.prisma`, client generated to `src/generated/prisma`, not committed).
+- Vitest for unit tests (`src/**/*.test.ts`) and integration tests (`src/**/*.integration.test.ts`,
+  real Postgres, `TEST_DATABASE_URL`). Playwright end-to-end tests live in a separate repo.
 - Node 22+.
 
 ## Commands
 
 - `npm run dev` start the app
-- `npm run lint` / `npm run typecheck` / `npm test` / `npm run build`
-- Run lint, typecheck and tests before every commit. CI runs the same four.
+- `npm run lint` / `npm run typecheck` / `npm test` / `npm run test:integration` / `npm run build`
+- `npm run db:migrate` after changing the schema; commit the generated migration.
+- `npm run project:create -- "Name" slug` creates a project and prints its API token once.
+- Run lint, typecheck and tests before every commit. CI runs all of them.
+- Never merge with CI red or still running.
 
 ## Code rules
 
@@ -32,6 +37,8 @@ author's AI-first QA portfolio, so testability matters as much as features.
 - No `any`. Validate all external input (uploaded reports, query params) at the boundary.
 - Every interactive element gets a stable `data-testid` in kebab-case, e.g. `data-testid="flaky-table"`.
   Automation depends on these, so never rename one without updating `specs/`.
+- Server-only code (database, tokens) goes in `src/server/`. Keep request validation pure and
+  unit-tested; keep database code thin and covered by integration tests.
 - No hard-coded secrets. Configuration comes from environment variables listed in `.env.example`.
 
 ## Git workflow

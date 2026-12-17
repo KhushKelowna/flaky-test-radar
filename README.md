@@ -8,7 +8,7 @@ each test for flakiness, and shows the worst offenders first on a web dashboard 
 It is part of a public **AI-first QA lab**: this app is the system under test, and companion
 projects design its test cases, automate them and triage its failures with Claude Code.
 
-> Status: milestone 1 of 7 (scaffold, specs, CI). See the [roadmap](#roadmap).
+> Status: milestone 2 of 7 (ingest API). See the [roadmap](#roadmap).
 
 ## Quick start
 
@@ -19,7 +19,25 @@ npm test           # unit tests (Vitest)
 npm run lint && npm run typecheck && npm run build
 ```
 
-Requires Node 22+.
+Requires Node 22+ and Postgres 16. Copy `.env.example` to `.env`, then:
+
+```bash
+npm run db:migrate                                  # create tables
+npm run project:create -- "My app" my-app           # prints an API token once
+npm run test:integration                            # API tests against TEST_DATABASE_URL
+```
+
+## Uploading results from CI
+
+```bash
+curl -X POST "https://<host>/api/runs?commit=$GITHUB_SHA&branch=$GITHUB_REF_NAME&runUrl=$RUN_URL" \
+  -H "Authorization: Bearer $FLAKY_RADAR_TOKEN" \
+  -H "Content-Type: application/xml" \
+  --data-binary @results/junit.xml
+```
+
+Use `Content-Type: application/json` for Playwright's JSON reporter. Uploading the same `runUrl`
+again replaces the earlier results. Full contract: [specs/01-ingest.md](specs/01-ingest.md).
 
 ## How flakiness is scored
 
@@ -71,6 +89,8 @@ A running log, filled in from PR reviews as the project grows.
 | Milestone | What Claude got wrong | How it was caught |
 | --- | --- | --- |
 | 1 | The type check passed locally only because Next.js had already generated route types in `.next/`. On a clean CI runner it failed with `Cannot find name 'LayoutProps'`, and the PR was merged before CI finished. | CI on the PR and on `main`. Fixed by running `next typegen` before `tsc`. |
+| 2 | The first JUnit parser tests assumed results come back in document order. The XML parser groups a suite's testcases before its nested suites, so two tests failed. | The tests written first. Tests now look results up by name, since order is not part of the spec. |
+| 2 | `prisma init` silently added third-party agent skill files (`.agents/`, `.claude/skills/`, `.windsurf/`) and a vulnerable transitive dependency. | Reviewing `git status` and `npm audit` before committing. Removed the files and pinned a patched `effect` with an npm override. |
 
 ## License
 
