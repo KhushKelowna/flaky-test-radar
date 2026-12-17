@@ -8,7 +8,7 @@ each test for flakiness, and shows the worst offenders first on a web dashboard 
 It is part of a public **AI-first QA lab**: this app is the system under test, and companion
 projects design its test cases, automate them and triage its failures with Claude Code.
 
-> Status: milestone 2 of 7 (ingest API). See the [roadmap](#roadmap).
+> Status: milestone 3 of 7 (flaky score). See the [roadmap](#roadmap).
 
 ## Quick start
 
@@ -41,9 +41,18 @@ again replaces the earlier results. Full contract: [specs/01-ingest.md](specs/01
 
 ## How flakiness is scored
 
-A test is flaky when it both passes and fails on the same commit. The score is the share of
-commits where that happens over the last 30 days, with the last 7 days weighted double. Scores of
-10% or more are labelled **Flaky**, 1 to 9% **Watch**, and 0% **Stable**. Full rules:
+A test is flaky when it both passes and fails on the same commit. Only commits that ran the test
+at least twice (retries or re-runs) can show this, so the score is:
+
+```
+score = weighted flipped commits / weighted commits with 2+ results   (last 30 days)
+```
+
+Commits whose latest run is in the last 7 days weigh double, so a fixed test drops off quickly. A
+test needs 5 pass/fail results and at least one repeated commit to get a score. A test that fails
+on one commit and passes on the next is a regression and fix, not flakiness. Scores of 10% or
+more are labelled **Flaky**, 1 to 9% **Watch**, and 0% **Stable**. Implementation:
+[`src/lib/flaky-score.ts`](src/lib/flaky-score.ts). Full rules:
 [specs/02-flaky-score.md](specs/02-flaky-score.md).
 
 ## Roadmap

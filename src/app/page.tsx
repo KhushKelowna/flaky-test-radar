@@ -10,7 +10,7 @@ const labelStyles: Record<ScoreLabel, string> = {
 const roadmap = [
   { step: "Scaffold, CLAUDE.md, specs and CI", done: true },
   { step: "Ingest API for JUnit XML and Playwright JSON", done: true },
-  { step: "Flaky score algorithm, test-first", done: false },
+  { step: "Flaky score algorithm, test-first", done: true },
   { step: "Dashboard: trends, top flaky tests, test history", done: false },
   { step: "Demo data and live deploy", done: false },
   { step: "GitHub Action to upload results", done: false },
