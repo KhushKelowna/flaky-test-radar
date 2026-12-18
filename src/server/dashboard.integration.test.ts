@@ -43,6 +43,12 @@ describe("dashboard queries", () => {
     expect(await listBranches(db, projectId)).toEqual(["feature/x", "main"]);
   });
 
+  it("REQ-MOB-009: sorts projects by name ignoring case, whatever the collation", async () => {
+    await db.project.create({ data: { name: "alpha", slug: "alpha", tokenHash: "h3" } });
+    await db.project.create({ data: { name: "Zeta", slug: "zeta", tokenHash: "h4" } });
+    expect((await listProjects(db)).map((p) => p.name)).toEqual(["Acme", "alpha", "Beta", "Zeta"]);
+  });
+
   it("REQ-DASH-001: builds the 30-day pass-rate series", async () => {
     await run("a", 0, [result("t1", "passed"), result("t2", "failed"), result("t3", "skipped")]);
     await run("b", 2, [result("t1", "passed")]);

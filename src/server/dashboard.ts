@@ -1,13 +1,15 @@
 import { computeFlakyScore, WINDOW_DAYS, type FlakyScore } from "@/lib/flaky-score";
 import { CHART_DAYS, dailyPassRate, type DayPassRate } from "@/lib/pass-rate";
+import { sortByName } from "@/lib/ranking";
 import { scoreLabel, type ScoreLabel } from "@/lib/score-label";
 import type { Db } from "./db";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const HISTORY_LENGTH = 50; // REQ-DASH-003
 
+/** Projects by name, ignoring case (REQ-MOB-009). Sorted in code so the database collation does not matter. */
 export async function listProjects(db: Db) {
-  return db.project.findMany({ select: { id: true, slug: true, name: true }, orderBy: { name: "asc" } });
+  return sortByName(await db.project.findMany({ select: { id: true, slug: true, name: true } }));
 }
 
 export async function listBranches(db: Db, projectId: string): Promise<string[]> {
