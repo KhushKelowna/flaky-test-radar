@@ -100,7 +100,7 @@ async function Dashboard({ searchParams }: { searchParams: SearchParams }) {
           </label>
           <button
             type="submit"
-            data-testid="filter-apply"
+            data-testid="filters-submit"
             className="rounded-md bg-zinc-900 px-3 py-1.5 font-medium text-white dark:bg-zinc-100 dark:text-zinc-900"
           >
             Apply
