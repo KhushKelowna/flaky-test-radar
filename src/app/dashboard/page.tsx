@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { LabelBadge } from "@/components/label-badge";
 import { PassRateChart } from "@/components/pass-rate-chart";
+import { topFlaky } from "@/lib/ranking";
 import { formatScore } from "@/lib/score-label";
 import { getPassRateSeries, listBranches, listProjects } from "@/server/dashboard";
 import { getDb } from "@/server/db";
@@ -50,13 +51,13 @@ async function Dashboard({ searchParams }: { searchParams: SearchParams }) {
     getPassRateSeries(db, project.id, now, { branch }),
     getProjectScores(db, project.id, now, { branch }),
   ]);
-  const top = scores.slice(0, TOP_N);
+  const top = topFlaky(scores, TOP_N); // REQ-DASH-009: tests without a score are left out
 
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 px-6 py-10">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <Link href="/" className="text-sm font-medium uppercase tracking-widest text-zinc-500">
+          <Link href="/" data-testid="home-link" className="text-sm font-medium uppercase tracking-widest text-zinc-500">
             Flaky Test Radar
           </Link>
           <h1 data-testid="dashboard-title" className="text-3xl font-semibold tracking-tight">
@@ -120,7 +121,9 @@ async function Dashboard({ searchParams }: { searchParams: SearchParams }) {
             <h2 id="flaky-heading" className="text-xl font-semibold">Top {TOP_N} flaky tests</h2>
             {top.length === 0 ? (
               <p data-testid="empty-flaky" className="text-zinc-600 dark:text-zinc-400">
-                No tests ran in the last 30 days{branch ? ` on ${branch}` : ""}.
+                {scores.length === 0
+                  ? `No tests ran in the last 30 days${branch ? ` on ${branch}` : ""}.`
+                  : "No test has a flaky score yet. A test needs at least 5 results, including a commit that ran more than once."}
               </p>
             ) : (
               <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
