@@ -8,6 +8,8 @@ name: Refresh demo data
 # ("flaky-test-radar-e2e", KhushKelowna/flaky-test-radar-e2e) the same way.
 # If the EVALS_RADAR_TOKEN secret is set, it registers the AI eval suite's project
 # ("qa-ai-evals", KhushKelowna/qa-ai-evals), whose weekly run uploads repeated evals.
+# If the CLOUD_RADAR_TOKEN secret is set, it registers the cloud test grid's project
+# ("cloud-test-grid", KhushKelowna/cloud-test-grid), whose sharded grid runs upload results.
 on:
   schedule:
     - cron: "17 6 * * *" # daily, 06:17 UTC
@@ -65,3 +67,9 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           FLAKY_RADAR_TOKEN: ${{ secrets.EVALS_RADAR_TOKEN }}
+      - name: Register the cloud test grid's project
+        if: env.FLAKY_RADAR_TOKEN != ''
+        run: npm run project:register -- "Cloud test grid (sharded runs)" cloud-test-grid
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          FLAKY_RADAR_TOKEN: ${{ secrets.CLOUD_RADAR_TOKEN }}
