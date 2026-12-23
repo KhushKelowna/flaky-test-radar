@@ -14,6 +14,7 @@
 
 - **REQ-INGEST-010:** A test is identified by its suite and name. JUnit: suite = `testcase@classname` (or the parent `testsuite@name` when `classname` is missing), name = `testcase@name`. Playwright: suite = spec file path plus any `describe` titles joined by ` › `, name = the test title. When one report ran the same Playwright test in more than one project (for example `chromium` and `firefox`), the project is added to the name, as in `pays by card [firefox]`, so a test that only fails in one browser is not counted as flaky.
 - **REQ-INGEST-011:** JUnit outcome: a `<failure>` or `<error>` child means `failed`, a `<skipped>` child means `skipped`, otherwise `passed`.
+- **REQ-INGEST-017:** JUnit duration: `testcase@time` is in seconds and is stored in whole milliseconds. It can be a plain number (`1234.567`) or have thousands commas before a decimal point (`1,234.567`), as some tools write it. Any other text, or a negative or missing time, is stored as no duration. That includes `1,234`, which could mean 1,234 seconds or 1.234.
 - **REQ-INGEST-012:** Playwright outcome per attempt: `passed` → passed, `failed` / `timedOut` / `interrupted` → failed, `skipped` → skipped. Each retry attempt is stored as its own result, because a test that fails then passes on retry is exactly the flakiness this product measures.
 - **REQ-INGEST-013:** The first failure message is stored, trimmed to 2,000 characters. Terminal colour codes are removed first, also from messages stored before this rule.
 - **REQ-INGEST-014:** A report with zero test results returns HTTP 400.

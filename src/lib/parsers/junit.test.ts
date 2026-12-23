@@ -28,10 +28,27 @@ describe("parseJUnit", () => {
     expect(byName("times out on slow backend")?.status).toBe("failed");
   });
 
-  it("converts time in seconds to whole milliseconds", () => {
+  it("REQ-INGEST-017: converts time in seconds to whole milliseconds", () => {
     expect(results[0].durationMs).toBe(1250);
     expect(results.find((r) => r.name === "times out on slow backend")?.durationMs).toBeNull();
   });
+
+  it.each([
+    ["1234.567", 1234567],
+    ["1,234.567", 1234567],
+    ["1,234,567.5", 1234567500],
+  ])("REQ-INGEST-017: reads time %s as %i ms", (time, durationMs) => {
+    const xml = `<testsuite name="s"><testcase name="t" time="${time}"/></testsuite>`;
+    expect(parseJUnit(xml)[0].durationMs).toBe(durationMs);
+  });
+
+  it.each(["1,234", "1,25", "12,34.5", "1234,567.8", "-1,234.5", "soon"])(
+    "REQ-INGEST-017: stores no duration for time %s",
+    (time) => {
+      const xml = `<testsuite name="s"><testcase name="t" time="${time}"/></testsuite>`;
+      expect(parseJUnit(xml)[0].durationMs).toBeNull();
+    },
+  );
 
   it("REQ-INGEST-013: keeps the failure message attribute, or the element text when there is none", () => {
     expect(byName("rejects expired code")?.failureMessage).toBe("Expected 'Code expired' but got 'Invalid code'");

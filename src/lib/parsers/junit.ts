@@ -34,9 +34,13 @@ function messageOf(element: unknown): string | null {
   return null;
 }
 
+/** Thousands commas before a decimal point. "1,234" alone is left out: it could also mean 1.234. */
+const GROUPED_SECONDS = /^\d{1,3}(,\d{3})+\.\d+$/;
+
+/** Seconds as written in the report, to whole milliseconds (REQ-INGEST-017). */
 function parseDuration(time: string | undefined): number | null {
   if (time === undefined) return null;
-  const seconds = Number(time);
+  const seconds = Number(GROUPED_SECONDS.test(time) ? time.replaceAll(",", "") : time);
   return Number.isFinite(seconds) && seconds >= 0 ? Math.round(seconds * 1000) : null;
 }
 
