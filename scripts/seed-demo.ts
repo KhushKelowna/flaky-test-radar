@@ -3,12 +3,13 @@
  * Safe to run repeatedly; it never touches other projects. Usage: npm run db:seed-demo
  */
 import "dotenv/config";
+import { DEMO_PROJECT_SLUG } from "../src/lib/default-project";
 import { generateDemoRuns } from "../src/lib/demo-data";
 import { createDb } from "../src/server/db";
 import { saveRun } from "../src/server/runs";
 import { generateToken, hashToken } from "../src/server/tokens";
 
-const SLUG = "demo-shop";
+const SLUG = DEMO_PROJECT_SLUG;
 
 async function main() {
   const url = process.env.DATABASE_URL;

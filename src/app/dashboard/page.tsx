@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { LabelBadge } from "@/components/label-badge";
 import { PassRateChart } from "@/components/pass-rate-chart";
+import { chooseProject } from "@/lib/default-project";
 import { topFlaky } from "@/lib/ranking";
 import { formatScore } from "@/lib/score-label";
 import { getPassRateSeries, listBranches, listProjects } from "@/server/dashboard";
@@ -40,9 +41,9 @@ async function Dashboard({ searchParams }: { searchParams: SearchParams }) {
   const now = new Date();
 
   const projects = await listProjects(db);
-  if (projects.length === 0) return <NoProjects />;
+  const project = chooseProject(projects, one(params.project)); // REQ-DASH-012
+  if (!project) return <NoProjects />;
 
-  const project = projects.find((p) => p.slug === one(params.project)) ?? projects[0];
   const branches = await listBranches(db, project.id);
   const requestedBranch = one(params.branch);
   const branch = requestedBranch && branches.includes(requestedBranch) ? requestedBranch : undefined;
