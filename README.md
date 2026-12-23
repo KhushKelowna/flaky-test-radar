@@ -107,6 +107,14 @@ It reads the live demo by default. Point it at another radar with
 `GET /api/projects`, `GET /api/projects/<slug>/tests`, `GET /api/tests/<id>`
 ([specs/04-mobile.md](specs/04-mobile.md)).
 
+## Accessibility and speed
+
+Every pull request is built next to its base, and both are measured: WCAG 2.2 A and AA rules in light
+and dark mode, keyboard use, narrow screens, and Lighthouse timings. A change that adds a problem the
+checks can detect, or slows a page down, fails the
+[gate](https://github.com/KhushKelowna/a11y-perf-gates). Automated checks find only some
+accessibility problems, so they do not replace testing with a keyboard and a screen reader.
+
 ## Pages
 
 - **`/dashboard`**: pass rate per day for 30 days and the 10 flakiest tests. Project and branch

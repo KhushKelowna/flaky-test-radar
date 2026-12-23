@@ -39,7 +39,7 @@ export function PassRateChart({ days }: { days: DayPassRate[] }) {
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         role="img"
         aria-label={summary}
-        className="h-auto w-full text-zinc-400"
+        className="h-auto w-full text-zinc-500 dark:text-zinc-400"
       >
         {[0, 0.5, 1].map((tick) => (
           <g key={tick}>
@@ -72,13 +72,13 @@ export function PassRateChart({ days }: { days: DayPassRate[] }) {
             textAnchor="end"
             fontSize={12}
             fontWeight={600}
-            fill="#2563eb"
+            className="fill-blue-600 dark:fill-blue-400"
           >
             {`${days[lone].date}: ${Math.round(days[lone].passRate! * 100)}%`}
           </text>
         )}
       </svg>
-      <figcaption className="text-sm text-zinc-500">
+      <figcaption className="text-sm text-zinc-500 dark:text-zinc-400">
         {summary} Days without results are left blank.
         {note && (
           <span data-testid="pass-rate-note" className="mt-1 block text-zinc-700 dark:text-zinc-300">

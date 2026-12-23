@@ -1,0 +1,85 @@
+name: Accessibility and performance gate
+
+# REQ-DASH-011: builds the pull request and its base, measures both on this machine, and fails when
+# the change adds an accessibility problem or makes a page slower. Pages, budgets and tolerances:
+# https://github.com/KhushKelowna/a11y-perf-gates/blob/main/gates.yaml
+on:
+  pull_request:
+
+concurrency:
+  group: gates-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: radar
+          POSTGRES_PASSWORD: radar
+          POSTGRES_DB: radar_base
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U radar"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      # One database each, so a migration in the pull request cannot break the base.
+      BASE_DATABASE_URL: postgresql://radar:radar@localhost:5432/radar_base
+      CHANGE_DATABASE_URL: postgresql://radar:radar@localhost:5432/radar_change
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@v4
+        with:
+          path: change
+      - name: Check out its base
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: "*/package-lock.json"
+      - name: Build both with the same demo data
+        run: |
+          build() {
+            cd "$1"
+            export DATABASE_URL="$2"
+            npm ci
+            npm run db:deploy
+            npm run db:seed-demo
+            npm run build
+          }
+          psql "$BASE_DATABASE_URL" --command "CREATE DATABASE radar_change"
+          (build base "$BASE_DATABASE_URL")
+          (build change "$CHANGE_DATABASE_URL")
+      - name: Start both
+        run: |
+          (cd base && DATABASE_URL="$BASE_DATABASE_URL" nohup npm start -- -p 3001 > ../base.log 2>&1 &)
+          (cd change && DATABASE_URL="$CHANGE_DATABASE_URL" nohup npm start -- -p 3002 > ../change.log 2>&1 &)
+          for port in 3001 3002; do
+            curl --silent --fail --output /dev/null --retry 30 --retry-delay 2 --retry-all-errors "http://localhost:$port/api/projects" || { cat base.log change.log; exit 1; }
+          done
+      - name: Compare them
+        uses: KhushKelowna/a11y-perf-gates@4ba93f4417c5ee88e67a660a0576c8b3e9c5e41b
+        with:
+          base-url: http://localhost:3001
+          url: http://localhost:3002
+      - name: Keep the full result
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-report
+          path: reports/
+          retention-days: 14
