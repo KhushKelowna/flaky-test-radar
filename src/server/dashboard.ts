@@ -1,5 +1,6 @@
 import { computeFlakyScore, WINDOW_DAYS, type FlakyScore } from "@/lib/flaky-score";
 import { CHART_DAYS, dailyPassRate, type DayPassRate } from "@/lib/pass-rate";
+import { trimMessage } from "@/lib/parsers/types";
 import { sortByName } from "@/lib/ranking";
 import { scoreLabel, type ScoreLabel } from "@/lib/score-label";
 import type { Db } from "./db";
@@ -103,7 +104,7 @@ export async function getTestDetail(db: Db, testId: string, now: Date): Promise<
     })),
     latestFailure: latestFailure
       ? {
-          message: latestFailure.failureMessage,
+          message: trimMessage(latestFailure.failureMessage),
           runUrl: latestFailure.run.runUrl,
           startedAt: latestFailure.run.startedAt,
           commitSha: latestFailure.run.commitSha,

@@ -15,7 +15,7 @@ const resultSchema = z
 const specSchema = z
   .object({
     title: z.string(),
-    tests: z.array(z.object({ results: z.array(resultSchema) }).loose()),
+    tests: z.array(z.object({ projectName: z.string().optional(), results: z.array(resultSchema) }).loose()),
   })
   .loose();
 
@@ -46,14 +46,17 @@ function collect(suite: Suite, path: string[], out: ParsedResult[]): void {
   // The top-level suite's title is the file name; use the full file path instead.
   const here = path.length === 0 ? [suite.file ?? suite.title] : [...path, suite.title];
   for (const spec of suite.specs ?? []) {
+    // The same test in two browsers is two tests, or a browser bug would look like a flake (REQ-INGEST-010).
+    const severalProjects = new Set(spec.tests.map((test) => test.projectName ?? "")).size > 1;
     for (const test of spec.tests) {
+      const name = severalProjects && test.projectName ? `${spec.title} [${test.projectName}]` : spec.title;
       for (const result of test.results) {
         const status = STATUS_MAP[result.status];
         if (!status) throw new ReportParseError(`Unknown Playwright result status "${result.status}".`);
         const message = result.error?.message ?? result.errors?.find((e) => e.message)?.message;
         out.push({
           suite: here.join(" › "),
-          name: spec.title,
+          name,
           status,
           durationMs: result.duration === undefined ? null : Math.round(result.duration),
           failureMessage: status === "failed" ? trimMessage(message) : null,

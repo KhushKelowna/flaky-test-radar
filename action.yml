@@ -25,7 +25,7 @@ inputs:
     description: Branch name. Defaults to the PR source branch, or the pushed branch.
     default: ${{ github.head_ref || github.ref_name }}
   run-url:
-    description: CI run URL. Defaults to this workflow run and attempt, so re-runs count separately.
+    description: CI run URL. Defaults to this workflow run and attempt, so re-runs count separately. If one workflow run uploads several reports, give each its own URL (for example by adding #unit), or the last one replaces the others.
     default: ""
   fail-on-error:
     description: Fail the job if the upload fails. By default a failed upload only warns.

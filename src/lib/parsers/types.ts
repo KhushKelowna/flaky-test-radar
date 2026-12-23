@@ -18,14 +18,27 @@ export class ReportParseError extends Error {
 
 export const MAX_FAILURE_MESSAGE_LENGTH = 2000;
 
+// CSI sequences such as "\u001b[31m", which Playwright and Jest put in failure messages.
+const ANSI_CODES = /\u001b\[[0-?]*[ -/]*[@-~]/g;
+
+/** Text the database can store: PostgreSQL rejects NUL characters (REQ-INGEST-016). */
+export function withoutNul(text: string): string {
+  return text.replaceAll("\u0000", "");
+}
+
+/** Removes terminal colour codes (REQ-INGEST-013). */
+export function stripAnsi(text: string): string {
+  return text.replace(ANSI_CODES, "");
+}
+
 export function trimMessage(message: string | null | undefined): string | null {
   if (message === null || message === undefined) return null;
-  const trimmed = message.trim();
+  const trimmed = stripAnsi(withoutNul(message)).trim();
   if (trimmed === "") return null;
   return trimmed.slice(0, MAX_FAILURE_MESSAGE_LENGTH);
 }
 
 export function requireResults(results: ParsedResult[]): ParsedResult[] {
   if (results.length === 0) throw new ReportParseError("The report contains no test results.");
-  return results;
+  return results.map((r) => ({ ...r, suite: withoutNul(r.suite), name: withoutNul(r.name) }));
 }

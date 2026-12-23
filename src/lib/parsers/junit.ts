@@ -10,6 +10,7 @@ const parser = new XMLParser({
   attributeNamePrefix: "@_",
   parseAttributeValue: false,
   parseTagValue: false,
+  htmlEntities: true, // also turns on numeric references such as &#39; (REQ-INGEST-016)
   isArray: (tagName) => ARRAY_TAGS.has(tagName),
 });
 

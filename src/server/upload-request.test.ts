@@ -83,6 +83,24 @@ describe("parseUploadRequest", () => {
     }
   });
 
+  it("REQ-INGEST-003: refuses a run URL that is not http or https", () => {
+    for (const runUrl of ["javascript:alert(1)", "data:text/html,x", "ftp://ci.example/1"]) {
+      const result = parseUploadRequest(input({ searchParams: new URLSearchParams({ commit: "a", branch: "main", runUrl }) }));
+      expect(result).toMatchObject({ ok: false, status: 400 });
+      if (!result.ok) expect(result.error).toContain("runUrl must be an http or https URL");
+    }
+  });
+
+  it("REQ-INGEST-003: accepts a local http run URL", () => {
+    const searchParams = new URLSearchParams({ commit: "a", branch: "main", runUrl: "http://localhost:8080/job/1" });
+    expect(parseUploadRequest(input({ searchParams })).ok).toBe(true);
+  });
+
+  it("REQ-INGEST-016: returns 400 for a NUL character in a parameter", () => {
+    const searchParams = new URLSearchParams({ commit: "a\u0000b", branch: "main", runUrl: "https://ci.example/1" });
+    expect(parseUploadRequest(input({ searchParams }))).toMatchObject({ ok: false, status: 400 });
+  });
+
   it("REQ-INGEST-004: returns 400 with the parser's message for an unreadable report", () => {
     const result = parseUploadRequest(input({ body: "<testsuite>" }));
     expect(result).toMatchObject({ ok: false, status: 400 });
