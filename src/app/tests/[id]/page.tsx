@@ -15,7 +15,7 @@ type Params = Promise<{ id: string }>;
 export default function TestPage({ params }: { params: Params }) {
   return (
     <Suspense
-      fallback={<main className="mx-auto w-full max-w-5xl px-6 py-10 text-zinc-500" aria-busy="true">Loading test…</main>}
+      fallback={<main className="mx-auto w-full max-w-5xl px-6 py-10 text-zinc-500 dark:text-zinc-400" aria-busy="true">Loading test…</main>}
     >
       <TestDetail params={params} />
     </Suspense>
@@ -40,12 +40,12 @@ async function TestDetail({ params }: { params: Params }) {
       </nav>
 
       <header className="flex flex-col gap-2">
-        <p className="font-mono text-sm text-zinc-500">{test.suite}</p>
+        <p className="font-mono text-sm text-zinc-500 dark:text-zinc-400">{test.suite}</p>
         <h1 data-testid="test-name" className="text-3xl font-semibold tracking-tight">{test.name}</h1>
         <div className="flex items-center gap-3 text-sm">
           <span data-testid="test-score" className="text-2xl font-semibold tabular-nums">{formatScore(test.score.score)}</span>
           <LabelBadge label={test.score.label} />
-          <span className="text-zinc-500">
+          <span className="text-zinc-500 dark:text-zinc-400">
             {test.score.flippedCommits} of {test.score.repeatedCommits} repeated commits flipped in the last 30 days
           </span>
         </div>
@@ -55,7 +55,7 @@ async function TestDetail({ params }: { params: Params }) {
         <h2 id="history-heading" className="text-xl font-semibold">
           Last {Math.min(HISTORY_LENGTH, test.history.length)} results
         </h2>
-        <p className="text-sm text-zinc-500">Oldest on the left, newest on the right. Each result links to its CI run.</p>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">Oldest on the left, newest on the right. Each result links to its CI run.</p>
         {test.history.length === 0 ? <p>No results yet.</p> : <ResultStrip history={test.history} />}
       </section>
 

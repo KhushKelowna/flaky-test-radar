@@ -8,6 +8,6 @@ const styles: Record<ScoreLabel, string> = {
 
 /** The label is always written out, so colour is never the only signal (REQ-DASH-007). */
 export function LabelBadge({ label }: { label: ScoreLabel | null }) {
-  if (!label) return <span className="text-zinc-500">Not enough data</span>;
+  if (!label) return <span className="text-zinc-500 dark:text-zinc-400">Not enough data</span>;
   return <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${styles[label]}`}>{label}</span>;
 }

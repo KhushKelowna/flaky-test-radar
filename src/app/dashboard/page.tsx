@@ -27,7 +27,7 @@ export default function DashboardPage({ searchParams }: { searchParams: SearchPa
 
 function Loading() {
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-10 text-zinc-500" data-testid="dashboard-loading" aria-busy="true">
+    <main className="mx-auto w-full max-w-5xl px-6 py-10 text-zinc-500 dark:text-zinc-400" data-testid="dashboard-loading" aria-busy="true">
       Loading dashboard…
     </main>
   );
@@ -57,7 +57,7 @@ async function Dashboard({ searchParams }: { searchParams: SearchParams }) {
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 px-6 py-10">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <Link href="/" data-testid="home-link" className="text-sm font-medium uppercase tracking-widest text-zinc-500">
+          <Link href="/" data-testid="home-link" className="text-sm font-medium uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
             Flaky Test Radar
           </Link>
           <h1 data-testid="dashboard-title" className="text-3xl font-semibold tracking-tight">
@@ -147,7 +147,7 @@ async function Dashboard({ searchParams }: { searchParams: SearchParams }) {
                           >
                             {test.name}
                           </Link>
-                          <div className="font-mono text-xs text-zinc-500">{test.suite}</div>
+                          <div className="font-mono text-xs text-zinc-500 dark:text-zinc-400">{test.suite}</div>
                         </td>
                         <td className="px-4 py-3 tabular-nums">{formatScore(test.score)}</td>
                         <td className="px-4 py-3"><LabelBadge label={test.label} /></td>
@@ -172,7 +172,7 @@ function NoProjects() {
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-6 py-16" data-testid="empty-projects">
       <h1 className="text-2xl font-semibold">No projects yet</h1>
       <p className="text-zinc-600 dark:text-zinc-400">Create a project to get an API token for your CI:</p>
-      <pre className="overflow-x-auto rounded-md bg-zinc-100 p-4 text-sm dark:bg-zinc-900">
+      <pre tabIndex={0} className="overflow-x-auto rounded-md bg-zinc-100 p-4 text-sm dark:bg-zinc-900">
         npm run project:create -- &quot;My app&quot; my-app
       </pre>
     </main>
@@ -186,7 +186,7 @@ function NoRuns({ slug }: { slug: string }) {
       <p className="text-zinc-600 dark:text-zinc-400">
         Upload your first report from CI. See <code>specs/01-ingest.md</code> for all options.
       </p>
-      <pre className="overflow-x-auto rounded-md bg-zinc-100 p-4 text-sm dark:bg-zinc-900">{`curl -X POST "$RADAR_URL/api/runs?commit=$GITHUB_SHA&branch=$GITHUB_REF_NAME&runUrl=$RUN_URL" \\
+      <pre tabIndex={0} className="overflow-x-auto rounded-md bg-zinc-100 p-4 text-sm dark:bg-zinc-900">{`curl -X POST "$RADAR_URL/api/runs?commit=$GITHUB_SHA&branch=$GITHUB_REF_NAME&runUrl=$RUN_URL" \\
   -H "Authorization: Bearer $FLAKY_RADAR_TOKEN" \\
   -H "Content-Type: application/xml" \\
   --data-binary @junit.xml   # project: ${slug}`}</pre>
