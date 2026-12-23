@@ -31,10 +31,14 @@ const PARSERS: Record<string, (body: string) => ParsedResult[]> = {
   "application/json": parsePlaywright,
 };
 
+const NUL_MESSAGE = "must not contain a NUL character";
+const hasNoNul = (value: string) => !value.includes("\u0000");
+
 const metadataSchema = z.object({
-  commit: z.string().trim().min(1, "is required").max(100),
-  branch: z.string().trim().min(1, "is required").max(255),
-  runUrl: z.url("must be a URL").max(2000),
+  commit: z.string().trim().min(1, "is required").max(100).refine(hasNoNul, NUL_MESSAGE),
+  branch: z.string().trim().min(1, "is required").max(255).refine(hasNoNul, NUL_MESSAGE),
+  // Public pages link to it, so schemes such as javascript: are refused (REQ-INGEST-003).
+  runUrl: z.url({ protocol: /^https?$/, error: "must be an http or https URL" }).max(2000).refine(hasNoNul, NUL_MESSAGE),
   startedAt: z.iso.datetime({ offset: true, message: "must be an ISO 8601 date-time" }).optional(),
 });
 

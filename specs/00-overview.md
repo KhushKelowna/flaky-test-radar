@@ -24,6 +24,6 @@ shows the worst offenders on a dashboard and a mobile app.
 
 ## General requirements
 
-- **REQ-GEN-001:** The app is usable without an account in read-only demo mode, using synthetic data.
+- **REQ-GEN-001:** The app is usable without an account in read-only demo mode, using synthetic data. Refreshing the demo data keeps each demo test's address, so a shared link to one keeps working.
 - **REQ-GEN-002:** All demo data is synthetic. No real company test names or data are stored.
 - **REQ-GEN-003:** Every interactive element has a stable `data-testid` attribute.

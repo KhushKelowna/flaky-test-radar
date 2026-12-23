@@ -5,6 +5,11 @@ import type { RunMetadata } from "./upload-request";
 
 export type SavedRun = { runId: string; passed: number; failed: number; skipped: number; replaced: boolean };
 
+/** PostgreSQL takes at most 65,535 values in one query (REQ-INGEST-005). */
+const SUITES_PER_QUERY = 10_000;
+/** A 10 MB report can take longer than Prisma's default of 5 seconds. */
+const SAVE_TIMEOUT_MS = 30_000;
+
 export async function findProjectByToken(db: Db, token: string) {
   return db.project.findUnique({ where: { tokenHash: hashToken(token) }, select: { id: true, slug: true } });
 }
@@ -20,6 +25,8 @@ export async function saveRun(
   results: ParsedResult[],
 ): Promise<SavedRun> {
   return db.$transaction(async (tx) => {
+    // Two uploads of one run at the same time take turns, so the second replaces the first.
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`${projectId} ${metadata.runUrl}`}, 0))`;
     const deleted = await tx.run.deleteMany({ where: { projectId, runUrl: metadata.runUrl } });
 
     const keys = new Map<string, { suite: string; name: string }>();
@@ -29,11 +36,15 @@ export async function saveRun(
       data: [...keys.values()].map((k) => ({ projectId, ...k })),
       skipDuplicates: true,
     });
-    const tests = await tx.test.findMany({
-      where: { projectId, OR: [...keys.values()] },
-      select: { id: true, suite: true, name: true },
-    });
-    const testIds = new Map(tests.map((t) => [`${t.suite}\u0000${t.name}`, t.id]));
+    const testIds = new Map<string, string>();
+    const suites = [...new Set(results.map((r) => r.suite))];
+    for (let i = 0; i < suites.length; i += SUITES_PER_QUERY) {
+      const tests = await tx.test.findMany({
+        where: { projectId, suite: { in: suites.slice(i, i + SUITES_PER_QUERY) } },
+        select: { id: true, suite: true, name: true },
+      });
+      for (const t of tests) testIds.set(`${t.suite}\u0000${t.name}`, t.id);
+    }
 
     const run = await tx.run.create({ data: { projectId, ...metadata }, select: { id: true } });
 
@@ -55,5 +66,5 @@ export async function saveRun(
       skipped: count("skipped"),
       replaced: deleted.count > 0,
     };
-  });
+  }, { timeout: SAVE_TIMEOUT_MS });
 }

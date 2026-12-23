@@ -3,8 +3,6 @@ import { getTestDetail, listProjects } from "./dashboard";
 import type { Db } from "./db";
 import { getProjectScores } from "./scores";
 
-const MAX_TESTS = 100;
-
 function json(body: unknown, status = 200): Response {
   return Response.json(body, {
     status,
@@ -29,7 +27,7 @@ export async function projectTestsResponse(
   return json({
     generatedAt: now.toISOString(),
     project: { slug: project.slug, name: project.name },
-    tests: scores.slice(0, MAX_TESTS),
+    tests: scores,
   });
 }
 
