@@ -70,7 +70,8 @@ async function TestDetail({ params }: { params: Params }) {
                 Open CI run
               </a>
             </p>
-            <pre className="overflow-x-auto whitespace-pre-wrap rounded-md bg-zinc-100 p-4 text-sm dark:bg-zinc-900">
+            {/* Focusable, so a keyboard user can scroll a long unbroken message in every browser (REQ-DASH-010). */}
+            <pre tabIndex={0} className="overflow-x-auto whitespace-pre-wrap rounded-md bg-zinc-100 p-4 text-sm dark:bg-zinc-900">
               {test.latestFailure.message ?? "No failure message was reported."}
             </pre>
           </>
