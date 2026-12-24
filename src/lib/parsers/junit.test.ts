@@ -37,18 +37,28 @@ describe("parseJUnit", () => {
     ["1234.567", 1234567],
     ["1,234.567", 1234567],
     ["1,234,567.5", 1234567500],
+    ["0.1234", 123],
+    ["0", 0],
   ])("REQ-INGEST-017: reads time %s as %i ms", (time, durationMs) => {
     const xml = `<testsuite name="s"><testcase name="t" time="${time}"/></testsuite>`;
     expect(parseJUnit(xml)[0].durationMs).toBe(durationMs);
   });
 
-  it.each(["1,234", "1,25", "12,34.5", "1234,567.8", "-1,234.5", "soon"])(
+  it.each(["1,234", "1,25", "12,34.5", "1234,567.8", "1.234,567", "-1,234.5", "-0.001", "soon", "1.5s", ""])(
     "REQ-INGEST-017: stores no duration for time %s",
     (time) => {
       const xml = `<testsuite name="s"><testcase name="t" time="${time}"/></testsuite>`;
       expect(parseJUnit(xml)[0].durationMs).toBeNull();
     },
   );
+
+  it("REQ-INGEST-017: stores no duration when the time is missing, and keeps the outcome", () => {
+    const xml = `<testsuite name="s"><testcase name="t"/><testcase name="u" time="1,234"/></testsuite>`;
+    expect(parseJUnit(xml)).toMatchObject([
+      { name: "t", status: "passed", durationMs: null },
+      { name: "u", status: "passed", durationMs: null },
+    ]);
+  });
 
   it("REQ-INGEST-013: keeps the failure message attribute, or the element text when there is none", () => {
     expect(byName("rejects expired code")?.failureMessage).toBe("Expected 'Code expired' but got 'Invalid code'");
