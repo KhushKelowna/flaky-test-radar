@@ -4,6 +4,9 @@
 - **REQ-MOB-002:** Tapping a test shows its score, label, result strip and latest failure message.
 - **REQ-MOB-003:** Pull to refresh reloads data. Offline, the app shows the last loaded data with a "last updated" time.
 - **REQ-MOB-004:** Every interactive element has an accessibility identifier matching the web `data-testid`.
+- **REQ-MOB-010:** An answer that is not the radar's JSON, such as a Wi-Fi sign-in page with status 200, counts as a failed load. The app then follows REQ-MOB-003 and never saves that answer.
+- **REQ-MOB-011:** A request without a complete answer after 10 seconds counts as a failed load, so the app never waits forever.
+- **REQ-MOB-012:** The list and the test page only show data for the project or test that is open now. A late answer for an earlier one is ignored.
 
 ## Read API for the app
 

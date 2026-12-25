@@ -8,15 +8,20 @@ export function useCached<T>(key: string | null, load: () => Promise<T>) {
   const [state, setState] = useState<State<T>>({ loaded: null, error: null, loading: true, refreshing: false });
   const loadRef = useRef(load);
   loadRef.current = load;
+  // Answers can arrive out of order, so only the newest request may change the state (REQ-MOB-012).
+  const newest = useRef(0);
 
   const run = useCallback(
     async (refreshing: boolean) => {
+      const request = ++newest.current;
       if (!key) return;
       setState((s) => ({ ...s, loading: !refreshing && !s.loaded, refreshing }));
       try {
         const loaded = await loadWithCache(key, () => loadRef.current());
+        if (request !== newest.current) return;
         setState({ loaded, error: null, loading: false, refreshing: false });
       } catch (error) {
+        if (request !== newest.current) return;
         setState((s) => ({ ...s, error: error instanceof Error ? error.message : String(error), loading: false, refreshing: false }));
       }
     },
