@@ -1,0 +1,19 @@
+name: Phone
+
+# Runs the Android tests from mobile-ai-testing on this version of the mobile app: offline, bad
+# Wi-Fi, a silent server, Android ending the app, large text. They use a stand-in server, never the
+# live radar.
+on:
+  pull_request:
+    paths:
+      - "mobile/**"
+      - ".github/workflows/phone.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  phone:
+    uses: KhushKelowna/mobile-ai-testing/.github/workflows/android.yml@main
+    with:
+      app_ref: ${{ github.event.pull_request.head.sha }}
